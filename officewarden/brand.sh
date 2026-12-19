@@ -14,6 +14,12 @@ sed -i "s/^pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*\];/pub const RENDEZVO
 if [ -n "$KEY" ]; then sed -i "s|^pub const RS_PUB_KEY: &str = \".*\";|pub const RS_PUB_KEY: \&str = \"$KEY\";|" "$cfg"; fi
 grep -q "\"$NAME\"" "$cfg" && grep -q "\"$SERVER\"" "$cfg" || { echo "branding did not apply to $cfg"; exit 1; }
 
+# Live inside OfficeWarden's own folder. OfficeWarden's installer copies the files there and creates the service
+# itself, so the engine adds no Apps entry, shortcuts or tray icon of its own.
+win=src/platform/windows.rs
+sed -i 's|format!("{}\\\\{}", pf, crate::get_app_name())|format!("{}\\\\OfficeWarden\\\\connect", pf)|' "$win"
+grep -q 'OfficeWarden\\\\connect' "$win" || { echo "install path did not apply to $win"; exit 1; }
+
 rc=flutter/windows/runner/Runner.rc
 sed -i "s/\"RustDesk Remote Desktop\"/\"$TITLE remote access\"/" "$rc"
 sed -i "s/VALUE \"ProductName\", \"RustDesk\"/VALUE \"ProductName\", \"$TITLE\"/" "$rc"
