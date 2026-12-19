@@ -108,10 +108,12 @@ jobs:
         run: |
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
           mv ./flutter/build/windows/x64/runner/Release ./engine
+          # The installer and service expect <APP_NAME>.exe, so ship it under that name.
+          Rename-Item ./engine/rustdesk.exe OfficeWardenConnect.exe
           Copy-Item LICENCE ./engine/LICENCE-AGPL.txt -ErrorAction SilentlyContinue
           Copy-Item LICENSE ./engine/LICENCE-AGPL.txt -ErrorAction SilentlyContinue
           Set-Content ./engine/SOURCE.txt "OfficeWarden remote access is built from https://github.com/officewarden/officewarden-connect (branch officewarden, commit $env:GITHUB_SHA), based on RustDesk $env:VERSION, AGPL-3.0."
-          (Get-Item ./engine/rustdesk.exe).VersionInfo | Format-List FileDescription,ProductName,FileVersion
+          (Get-Item ./engine/OfficeWardenConnect.exe).VersionInfo | Format-List FileDescription,ProductName,FileVersion
 
       - name: Upload the engine
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
